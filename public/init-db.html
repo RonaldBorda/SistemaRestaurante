@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Inicializar Base de Datos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        #resultado {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>Inicializar Base de Datos</h1>
+    <p>Este proceso creará usuarios y productos de prueba.</p>
+    
+    <button onclick="inicializarDB()">Inicializar Base de Datos</button>
+    <button onclick="irAlSistema()">Ir al Sistema</button>
+    
+    <div id="resultado"></div>
+    
+    <script>
+        async function inicializarDB() {
+            const resultado = document.getElementById('resultado');
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/auth/init', {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                resultado.style.display = 'block';
+                
+                if (response.ok) {
+                    resultado.className = 'success';
+                    resultado.innerHTML = `
+                        <h3>✅ Base de datos inicializada</h3>
+                        <p><strong>Usuarios creados:</strong></p>
+                        <ul>
+                            <li>admin / admin123 (Administrador)</li>
+                            <li>mesero1 / mesero123 (Mesero)</li>
+                            <li>cajero1 / cajero123 (Cajero)</li>
+                        </ul>
+                        <p><strong>Nota:</strong> En producción, cambia las contraseñas por defecto.</p>
+                    `;
+                } else {
+                    resultado.className = 'error';
+                    resultado.innerHTML = `<h3>❌ Error:</h3><p>${data.error || 'Error desconocido'}</p>`;
+                }
+            } catch (error) {
+                resultado.style.display = 'block';
+                resultado.className = 'error';
+                resultado.innerHTML = `<h3>❌ Error de conexión:</h3><p>${error.message}</p>`;
+            }
+        }
+        
+        function irAlSistema() {
+            window.location.href = '/';
+        }
+    </script>
+</body>
+</html>
